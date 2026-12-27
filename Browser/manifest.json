@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "FrameDeck – Video to frames",
+  "version": "2.1.0",
+  "description": "Turn YouTube links and local videos into timestamped stills, contact sheets and a playable sequence.",
+  "permissions": ["scripting"],
+  "host_permissions": ["https://www.youtube.com/*"],
+  "action": {"default_title":"Open FrameDeck"},
+  "icons":{"16":"icon16.png","32":"icon32.png","48":"icon48.png","128":"icon128.png"},
+  "background":{"service_worker":"launcher.js"}
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FrameDeck • Video to screenshots</title>
+<link rel="stylesheet" href="ui.css"><link rel="icon" href="icon32.png">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="clipboard" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="5" rx="2"/><path d="M8 5H6q-2 0-2 2v13q0 1 2 1h12q2 0 2-2V7q0-2-2-2h-2M9 13h6m-6 4h4"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m5-5-5 5-5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+<symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17v.1"/></symbol>
+<symbol id="sheetsIcon" viewBox="0 0 24 24"><path d="M5 17h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2ZM3 21h18M4 15l5-5 4 4 4-5 4 5"/><circle cx="14" cy="7" r=".7"/></symbol>
+</defs></svg>
+<header><div class="brand"><img src="icon48.png" alt="">FrameDeck</div><button id="help"><svg><use href="#helpIcon"/></svg>How it works</button></header>
+<main>
+<div id="failsafe" role="alert">Loading FrameDeck… If this stays on screen, extract the full ZIP first. Open FrameDeck.exe on Windows, or open the extracted Browser folder and use FrameDeck.html in Chrome.</div>
+<section id="home" hidden>
+<img class="hero" src="splash.svg" alt="Three frames showing an angler on a lake">
+<h1>Video to screenshots</h1>
+<p id="intro" class="sub">Turn a YouTube link or video file into a ZIP of timestamped images.</p>
+<form id="form" novalidate>
+<div class="card">
+<div class="linkbox">
+<svg viewBox="0 0 32 24" style="width:30px;height:24px;stroke:none"><rect x="0" y="1" width="32" height="22" rx="6.5" fill="#f52229"/><path d="M13 7v10l9-5Z" fill="white"/></svg>
+<input id="link" aria-label="YouTube link" placeholder="Paste a YouTube link here" autocomplete="off" inputmode="url" spellcheck="false" autocapitalize="none">
+<button type="button" id="paste" class="chip"><svg><use href="#clipboard"/></svg><span>Paste</span></button>
+</div>
+<div id="bad" class="error" role="alert" hidden></div>
+<div class="settings">
+<div class="between"><span><svg><use href="#sheetsIcon"/></svg><span id="choice">24 screenshots · Entire video</span></span><button type="button" id="change" aria-expanded="false">Change</button></div>
+<div id="options" hidden>
+<div class="pair"><label>Take screenshots<select id="kind"><option value="count">Evenly spaced</option><option value="step">At fixed intervals</option></select></label>
+<label><span id="amountText">Number of images</span><input type="number" id="amount" value="24" min="1" max="240" step="1"></label></div>
+<div class="pair"><label>Start at<input id="start" type="text" placeholder="0:00"></label><label>Stop at<input id="end" type="text" placeholder="Video end"></label></div>
+<p>Enter times like 1:30 or 90. Leave both blank for the full video. Up to 240 screenshots per ZIP.</p>
+</div>
+</div>
+<button class="primary" id="startBtn" type="submit">Make ZIP <svg><use href="#next"/></svg></button>
+<div id="manualBox" hidden>
+<a class="primary" id="openYT" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Open YouTube <svg><use href="#next"/></svg></a>
+<div id="guideShare" hidden>
+<p>Pause the video where you want to start. Then come back and select its tab below.</p>
+<button class="primary" id="shareBtn" type="button">Select YouTube tab</button>
+<p id="fallback">If no tab opened, copy this link to a new Chrome tab.</p>
+<input readonly aria-label="Video address to copy" id="canonical">
+</div>
+</div>
+</div>
+<div class="or"><span></span>or<span></span></div>
+<button id="fileMode" class="light" type="button"><svg><use href="#upload"/></svg>Choose a video from this device</button>
+<input id="file" type="file" accept="video/*,.mov,.mkv,.m4v" hidden>
+</form>
+</section>
+<section id="cropper" hidden>
+<h1>Check the picture</h1><p class="sub">Drag a box around the video to crop it, or keep the full tab.</p>
+<div id="clipBox"><video muted playsinline id="feed"></video><div id="crop" hidden></div></div>
+<div class="pair"><label>Seconds per image<input type="number" min=".5" max="3600" step=".5" value="2" id="interval"></label><label>Number of images<input type="number" min="1" max="240" value="24" id="limit"></label></div>
+<p>Intervals are in seconds. Press Play in YouTube during the five-second countdown. Times show elapsed capture time.</p>
+<button id="beginShare" class="primary">Start capture in 5 seconds</button>
+<div class="between"><button id="uncrop">Reset crop</button><button id="cancelShare">Cancel sharing</button></div>
+</section>
+<section id="working" hidden>
+<div id="spin"></div><h1 id="phase">Opening your video</h1>
+<p class="sub" id="note" role="status">Looking for the player…</p>
+<progress id="progress" max="1"></progress>
+<img id="latest" alt="Most recent captured screenshot" hidden>
+<button id="stop" class="light">Stop capture</button>
+</section>
+<section id="savePanel" hidden>
+<div class="success"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="m5 12 5 5L20 6"/></svg></div>
+<h1 id="result">Your ZIP is ready</h1>
+<p id="summary" class="sub"></p>
+<div id="status" role="status"></div>
+<div id="strip"></div>
+<div class="actions">
+<button class="primary" type="button" id="pack"><svg><use href="#save"/></svg><span id="saveLabel">Save ZIP as…</span></button>
+<button class="light" type="button" id="show" hidden>Show in folder</button>
+<button class="light" type="button" id="fallbackSave" hidden>Download ZIP</button>
+</div>
+<p id="outputMsg" role="status"></p>
+<button id="clear" class="light">Start another video <svg><use href="#next"/></svg></button>
+<details id="more"><summary>Review screenshots or download individual images</summary>
+<h2 id="title"></h2>
+<div class="stage"><img id="still" alt="Your captured screenshot"><span id="ts"></span></div>
+<div class="viewer"><button id="prev" aria-label="Previous frame">‹</button><button id="play">Play</button><button id="forward" aria-label="Next frame">›</button>
+<input type="range" min="0" id="seek" aria-label="Step through frames"><span id="n"></span></div>
+<div class="row"><button id="saveOne">Save this JPEG</button><button id="movie">Save slideshow video</button><button id="remove">Remove frame</button></div>
+<h2>JPEG sheets</h2><p>Each contact sheet shows up to 12 screenshots in order.</p><div id="sheets"></div>
+</details>
+</section>
+<p id="frameCount" hidden>0 frames</p>
+</main>
+<footer>No audio recorded <i></i> Images stay on this device</footer>
+<dialog id="guide"><div class="between"><h2>How it works</h2><button id="close" aria-label="Close help">✕</button></div>
+<ol><li id="helpFirst">Paste a public YouTube link and choose Make ZIP. Let any ads finish. If the player asks, press Play.</li>
+<li>Want a specific section? Click Change. For a ten-second clip, try 0:20 to 0:30 with 24 screenshots. Choose a local video to capture immediately with the same settings.</li>
+<li>Use Save As to choose a name and folder for your ZIP. If you cancel, you can save again without recapturing the video.</li>
+<li>Extract the ZIP and open Play.html for a slideshow. You’ll also find individual JPEGs, contact sheets and a CSV with each frame’s timestamp.</li></ol>
+<p>Use videos you’re allowed to capture. Live streams, protected video and some sign-in screens can prevent capture. Short clips may produce fewer samples. Screenshots can miss events between frames.</p>
+</dialog>
+<script src="engine.js"></script><script src="exports.js"></script><script src="studio.js"></script>
+</body></html>
